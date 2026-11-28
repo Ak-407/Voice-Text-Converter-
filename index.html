@@ -1,113 +1,78 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@1,700&display=swap" rel="stylesheet">
-    <style>
-      /* Add some styling to the form */
-      html{
-        background-color:black;
-      }
-      form {
-        width: 50%;
-        margin: 0 auto;
-        padding: 30px;
-        background-color: #f2f2f2;
-        border-radius: 10px;
-      }
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f2f2">
+  <meta name="description" content="A voice and text workspace by Amaan Iqbal. Dictate a draft, edit the transcript, listen back, and export it as a text file.">
+  <title>Voice Text Converter · Amaan Iqbal</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./voice.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#studio">Skip to workspace</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <span class="signature"><span class="sound-mark" aria-hidden="true"></span>Amaan Iqbal</span>
+      <a href="https://miramaan.vercel.app/#projects">Back to portfolio <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main class="wrap" id="studio">
+    <div class="intro">
+      <h1>Voice Text <em>Converter</em></h1>
+      <p>Dictate a draft, edit it, then listen back.</p>
+    </div>
+    <noscript><p class="notice">Enable JavaScript to record, play, or save a transcript.</p></noscript>
+    <div class="workspace">
+      <section class="capture panel" aria-labelledby="capture-title">
+        <div class="panel-heading">
+          <h2 id="capture-title">Dictation</h2>
+          <span class="wave" aria-hidden="true"></span>
+        </div>
+        <label for="language">Spoken language</label>
+        <select id="language">
+          <option value="en-IN">English (India)</option>
+          <option value="en-US">English (United States)</option>
+          <option value="hi-IN">Hindi (India)</option>
+          <option value="ur-PK">Urdu (Pakistan)</option>
+        </select>
+        <button type="button" id="record" class="button record" aria-pressed="false">Start recording</button>
+        <p id="status" class="status" role="status">Ready</p>
+        <p id="recognition-note" class="note"></p>
+      </section>
 
-      /* Style the textarea */
-      textarea {
-        width: 100%;
-        height: 650px;
-        padding: 12px 20px;
-        box-sizing: border-box;
-        border: 2px solid black;
-        border-radius: 4px;
-        
-        background-color: #f8f8f8;
-        resize: none;
-        font-size: 16px;
-      }
+      <section class="editor panel" aria-labelledby="transcript-label">
+        <div class="editor-heading">
+          <h2><label id="transcript-label" for="transcript">Transcript</label></h2>
+          <span id="counts" class="readout" aria-live="polite" aria-atomic="true">0 words · 0 characters</span>
+        </div>
+        <textarea id="transcript" spellcheck="true" dir="auto" placeholder="Start recording or type your text here…"></textarea>
+        <p id="interim" class="interim" dir="auto" aria-live="polite" aria-atomic="true"></p>
+        <div class="editor-foot">
+          <span id="save-status" class="readout" aria-live="polite"></span>
+          <div class="actions">
+            <button type="button" id="copy" class="button outline">Copy text</button>
+            <button type="button" id="download" class="button solid">Download .txt</button>
+          </div>
+        </div>
+      </section>
 
-      /* Style the submit button */
-      input[type="submit"] {
-        width: 100%;
-        background-color: #4CAF50;
-        color: white;
-        padding: 14px 20px;
-        margin: 8px 0;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 16px;
-        font-family: 'Roboto Mono', monospace;
-      }
-
-      input[type="submit"]:hover {
-        background-color: #3e8e41;
-      }
-      @media screen and (max-width: 991px) {
-        form {
-        width: 80%;
-        margin: 0 auto;
-        padding: 30px;
-        background-color: #f2f2f2;
-        border-radius: 10px;
-      }
-      textarea {
-        width: 100%;
-        height: 80vh;
-        padding: 12px 20px;
-        box-sizing: border-box;
-        border: 2px solid black;
-        border-radius: 40px;
-        
-        background-color: #f8f8f8;
-        resize: none;
-        font-size: 46px;
-      }
-      input[type="submit"] {
-        width: 100%;
-        height:250px;
-        background-color: #4CAF50;
-        color: white;
-        padding: 14px 20px;
-        margin: 8px 0;
-        border: none;
-        border-radius: 40px;
-        cursor: pointer;
-        font-size: 56px;
-        font-family: 'Roboto Mono', monospace;
-      }
-      }
-    </style>
-    <script>
-      // Check if the browser supports the Web Speech API
-      if ('speechSynthesis' in window) {
-        // Get the user's question through voice recognition
-        var recognition = new webkitSpeechRecognition();
-        recognition.continuous = false;
-        recognition.interimResults = false;
-        recognition.lang = 'en-US';
-
-        recognition.start();
-
-        recognition.onresult = function(event) {
-          document.getElementById("question").value = event.results[0][0].transcript;
-        };
-
-        recognition.onspeechend = function() {
-          recognition.stop();
-        };
-      } else {
-        alert("Sorry, your browser does not support the Web Speech API");
-      }
-    </script>
-  </head>
-  <body>
-    <form>
-      <textarea id="question"></textarea><br>
-      <input type="submit" value="Record Your Statement...">
-    </form>
-  </body>
+      <section class="playback panel" aria-labelledby="playback-title">
+        <h2 id="playback-title">Playback</h2>
+        <label for="voice">Reading voice</label>
+        <select id="voice"><option value="">Device default</option></select>
+        <div class="rate-label">
+          <label for="rate">Reading speed</label>
+          <output class="readout" id="rate-label" for="rate">1×</output>
+        </div>
+        <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+        <div class="playback-actions">
+          <button type="button" id="speak" class="button solid">Read aloud</button>
+          <button type="button" id="pause-speech" class="button outline" disabled>Pause</button>
+          <button type="button" id="stop-speech" class="button outline" disabled>Stop</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
 </html>
